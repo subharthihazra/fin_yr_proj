@@ -51,16 +51,9 @@ def run_java_simulation(mode, depts, mobiles, eeg):
     except subprocess.CalledProcessError as e:
         return f"JAVA ERROR:\n{e.stderr}"
 
-# --- UPDATED PARSER (Matches your Logs Exactly) ---
+# --- PARSER ---
 def parse_results(log_text):
     data = {}
-    
-    # 1. Latency
-    lat = re.search(r"\[EEG.*?\] ---> ([\d\.]+)", log_text)
-    data['Latency'] = float(lat.group(1)) if lat else 0.0
-    
-    # 2. Total Energy (Sum of all devices if not explicitly printed, but usually Java prints Total)
-    # We will grab specific lines you pasted
     
     # Cloud Energy
     c_eng = re.search(r"cloud : Energy Consumed = ([\d\.]+)", log_text)
@@ -69,10 +62,6 @@ def parse_results(log_text):
     # Network Usage
     net = re.search(r"Total network usage = ([\d\.]+)", log_text)
     data['Network Usage'] = float(net.group(1)) if net else 0.0
-
-    # Cloud Cost
-    cost = re.search(r"Cost of execution in cloud = ([\d\.]+)", log_text)
-    data['Cloud Cost'] = float(cost.group(1)) if cost else 0.0
     
     return data
 
@@ -85,11 +74,9 @@ if run_btn:
         results = parse_results(logs)
 
     # Metrics Row
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Latency", f"{results['Latency']:.2f} ms")
-    c2.metric("Network Usage", f"{results['Network Usage']:.0f}")
-    c3.metric("Cloud Energy", f"{results['Cloud Energy']:.2f} J")
-    c4.metric("Cloud Cost", f"${results['Cloud Cost']:.2f}")
+    c1, c2 = st.columns(2)
+    c1.metric("Network Usage", f"{results['Network Usage']:.0f} Bytes")
+    c2.metric("Cloud Energy", f"{results['Cloud Energy']:.2f} J")
 
     with st.expander("Show Raw Logs"):
         st.text(logs)
@@ -98,7 +85,7 @@ if run_btn:
 st.divider()
 st.subheader("📊 Comparative Analysis")
 
-if st.button("🏆 Run All & Plot Everything"):
+if st.button("🏆 Run All & Plot"):
     all_results = []
     progress_bar = st.progress(0)
     
@@ -112,24 +99,23 @@ if st.button("🏆 Run All & Plot Everything"):
         
     df = pd.DataFrame(all_results)
     
-    # --- PLOTTING GRID (2x2) ---
-    # We create 4 subplots to show all variables
-    fig, axs = plt.subplots(2, 2, figsize=(15, 10))
-    fig.suptitle('Performance Benchmarking', fontsize=16)
+    # --- PLOTTING GRID (1 Row, 2 Columns) ---
+    fig, axs = plt.subplots(1, 2, figsize=(12, 5))
+    fig.suptitle('Optimization Analysis', fontsize=16)
     
-    colors = ['#95a5a6', '#2ecc71', '#3498db', '#e74c3c'] # Grey, Green, Blue, Red
+    colors = ['#95a5a6', '#2ecc71', '#3498db'] # Grey, Green, Blue
     
-    # 2. Network Usage Plot
-    axs[0, 1].bar(df['Algorithm'], df['Network Usage'], color=colors)
-    axs[0, 1].set_title("Total Network Usage")
-    axs[0, 1].set_ylabel("Volume (Bytes)")
-    axs[0, 1].grid(axis='y', linestyle='--', alpha=0.5)
+    # 1. Network Usage Plot
+    axs[0].bar(df['Algorithm'], df['Network Usage'], color=colors)
+    axs[0].set_title("Total Network Usage")
+    axs[0].set_ylabel("Volume (Bytes)")
+    axs[0].grid(axis='y', linestyle='--', alpha=0.5)
 
-    # 3. Cloud Energy Plot
-    axs[1, 0].bar(df['Algorithm'], df['Cloud Energy'], color=colors)
-    axs[1, 0].set_title("Cloud Energy Consumed")
-    axs[1, 0].set_ylabel("Energy (Joules)")
-    axs[1, 0].grid(axis='y', linestyle='--', alpha=0.5)
+    # 2. Cloud Energy Plot
+    axs[1].bar(df['Algorithm'], df['Cloud Energy'], color=colors) 
+    axs[1].set_title("Cloud Energy Consumed")
+    axs[1].set_ylabel("Energy (Joules)")
+    axs[1].grid(axis='y', linestyle='--', alpha=0.5)
     
     plt.tight_layout()
     st.pyplot(fig)
