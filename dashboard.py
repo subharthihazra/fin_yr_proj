@@ -15,7 +15,6 @@ st.sidebar.header("1. Strategy Selection")
 algo_options = {
     "Cloud Only": "0",
     "Firefly Algo": "1",
-    "Genetic Algo": "2",
     "Edgewards": "3"
 }
 selected_algo_name = st.sidebar.selectbox("Offloading Strategy", list(algo_options.keys()))
@@ -120,12 +119,6 @@ if st.button("🏆 Run All & Plot Everything"):
     
     colors = ['#95a5a6', '#2ecc71', '#3498db', '#e74c3c'] # Grey, Green, Blue, Red
     
-    # 1. Latency Plot
-    axs[0, 0].bar(df['Algorithm'], df['Latency'], color=colors)
-    axs[0, 0].set_title("Loop Latency (ms)")
-    axs[0, 0].set_ylabel("Time (ms)")
-    axs[0, 0].grid(axis='y', linestyle='--', alpha=0.5)
-
     # 2. Network Usage Plot
     axs[0, 1].bar(df['Algorithm'], df['Network Usage'], color=colors)
     axs[0, 1].set_title("Total Network Usage")
@@ -137,12 +130,6 @@ if st.button("🏆 Run All & Plot Everything"):
     axs[1, 0].set_title("Cloud Energy Consumed")
     axs[1, 0].set_ylabel("Energy (Joules)")
     axs[1, 0].grid(axis='y', linestyle='--', alpha=0.5)
-
-    # 4. Cloud Cost Plot
-    axs[1, 1].bar(df['Algorithm'], df['Cloud Cost'], color=colors)
-    axs[1, 1].set_title("Cost of Execution in Cloud")
-    axs[1, 1].set_ylabel("Cost")
-    axs[1, 1].grid(axis='y', linestyle='--', alpha=0.5)
     
     plt.tight_layout()
     st.pyplot(fig)
